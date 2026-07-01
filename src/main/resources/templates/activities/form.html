@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${pageTitle} + ' | Query Crew'">Activity Form | Query Crew</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div class="app-shell">
+    <aside class="sidebar">
+        <div class="brand">
+            <span class="brand-mark">QC</span>
+            <h1>Query Crew</h1>
+            <p>Campus Activity Registration and Attendance Tracking System</p>
+        </div>
+        <nav class="nav">
+            <a th:href="@{/}">Dashboard</a>
+            <a th:href="@{/students}">Students</a>
+            <a class="active" th:href="@{/activities}">Activities</a>
+            <a th:href="@{/registrations}">Registrations</a>
+            <a th:href="@{/attendance}">Attendance</a>
+            <a th:href="@{/reports}">Reports</a>
+        </nav>
+    </aside>
+
+    <main class="main">
+        <section class="topbar">
+            <div>
+                <h2 th:text="${pageTitle}">Add Activity</h2>
+                <p>Keep campus activity details structured and ready for registration.</p>
+            </div>
+        </section>
+
+        <section class="panel">
+            <div class="panel-body">
+                <form class="form-grid" th:action="@{/activities}" th:object="${activity}" method="post">
+                    <input type="hidden" th:field="*{id}">
+                    <div class="form-row">
+                        <label for="activityName">Activity Name</label>
+                        <input id="activityName" type="text" th:field="*{activityName}">
+                        <div class="field-error" th:if="${#fields.hasErrors('activityName')}" th:errors="*{activityName}"></div>
+                    </div>
+                    <div class="grid two-col">
+                        <div class="form-row">
+                            <label for="category">Category</label>
+                            <select id="category" th:field="*{category}">
+                                <option value="">Select category</option>
+                                <option value="Workshop">Workshop</option>
+                                <option value="Seminar">Seminar</option>
+                                <option value="Competition">Competition</option>
+                                <option value="Club Activity">Club Activity</option>
+                                <option value="Sports">Sports</option>
+                            </select>
+                            <div class="field-error" th:if="${#fields.hasErrors('category')}" th:errors="*{category}"></div>
+                        </div>
+                        <div class="form-row">
+                            <label for="activityDate">Activity Date</label>
+                            <input id="activityDate" type="date" th:field="*{activityDate}">
+                            <div class="field-error" th:if="${#fields.hasErrors('activityDate')}" th:errors="*{activityDate}"></div>
+                        </div>
+                    </div>
+                    <div class="grid two-col">
+                        <div class="form-row">
+                            <label for="venue">Venue</label>
+                            <input id="venue" type="text" th:field="*{venue}">
+                            <div class="field-error" th:if="${#fields.hasErrors('venue')}" th:errors="*{venue}"></div>
+                        </div>
+                        <div class="form-row">
+                            <label for="capacity">Capacity</label>
+                            <input id="capacity" type="number" min="1" th:field="*{capacity}">
+                            <div class="field-error" th:if="${#fields.hasErrors('capacity')}" th:errors="*{capacity}"></div>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <label for="description">Description</label>
+                        <textarea id="description" th:field="*{description}"></textarea>
+                    </div>
+                    <div class="button-row">
+                        <button class="btn btn-primary" type="submit">Save Activity</button>
+                        <a class="btn btn-muted" th:href="@{/activities}">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </section>
+    </main>
+</div>
+</body>
+</html>

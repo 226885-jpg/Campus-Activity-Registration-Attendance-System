@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${pageTitle} + ' | Query Crew'">Student Form | Query Crew</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div class="app-shell">
+    <aside class="sidebar">
+        <div class="brand">
+            <span class="brand-mark">QC</span>
+            <h1>Query Crew</h1>
+            <p>Campus Activity Registration and Attendance Tracking System</p>
+        </div>
+        <nav class="nav">
+            <a th:href="@{/}">Dashboard</a>
+            <a class="active" th:href="@{/students}">Students</a>
+            <a th:href="@{/activities}">Activities</a>
+            <a th:href="@{/registrations}">Registrations</a>
+            <a th:href="@{/attendance}">Attendance</a>
+            <a th:href="@{/reports}">Reports</a>
+        </nav>
+    </aside>
+
+    <main class="main">
+        <section class="topbar">
+            <div>
+                <h2 th:text="${pageTitle}">Add Student</h2>
+                <p>Maintain accurate student information for activity registration.</p>
+            </div>
+        </section>
+
+        <section class="panel">
+            <div class="panel-body">
+                <form class="form-grid" th:action="@{/students}" th:object="${student}" method="post">
+                    <input type="hidden" th:field="*{id}">
+                    <div class="form-row">
+                        <label for="studentName">Student Name</label>
+                        <input id="studentName" type="text" th:field="*{studentName}">
+                        <div class="field-error" th:if="${#fields.hasErrors('studentName')}" th:errors="*{studentName}"></div>
+                    </div>
+                    <div class="grid two-col">
+                        <div class="form-row">
+                            <label for="email">Email</label>
+                            <input id="email" type="email" th:field="*{email}">
+                            <div class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+                        </div>
+                        <div class="form-row">
+                            <label for="phone">Phone</label>
+                            <input id="phone" type="text" th:field="*{phone}">
+                        </div>
+                    </div>
+                    <div class="grid two-col">
+                        <div class="form-row">
+                            <label for="programme">Programme</label>
+                            <input id="programme" type="text" th:field="*{programme}">
+                            <div class="field-error" th:if="${#fields.hasErrors('programme')}" th:errors="*{programme}"></div>
+                        </div>
+                        <div class="form-row">
+                            <label for="yearOfStudy">Year of Study</label>
+                            <input id="yearOfStudy" type="number" min="1" max="5" th:field="*{yearOfStudy}">
+                            <div class="field-error" th:if="${#fields.hasErrors('yearOfStudy')}" th:errors="*{yearOfStudy}"></div>
+                        </div>
+                    </div>
+                    <div class="button-row">
+                        <button class="btn btn-primary" type="submit">Save Student</button>
+                        <a class="btn btn-muted" th:href="@{/students}">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </section>
+    </main>
+</div>
+</body>
+</html>

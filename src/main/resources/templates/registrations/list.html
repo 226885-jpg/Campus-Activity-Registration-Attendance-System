@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registrations | Query Crew</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div class="app-shell">
+    <aside class="sidebar">
+        <div class="brand">
+            <span class="brand-mark">QC</span>
+            <h1>Query Crew</h1>
+            <p>Campus Activity Registration and Attendance Tracking System</p>
+        </div>
+        <nav class="nav">
+            <a th:href="@{/}">Dashboard</a>
+            <a th:href="@{/students}">Students</a>
+            <a th:href="@{/activities}">Activities</a>
+            <a class="active" th:href="@{/registrations}">Registrations</a>
+            <a th:href="@{/attendance}">Attendance</a>
+            <a th:href="@{/reports}">Reports</a>
+        </nav>
+    </aside>
+
+    <main class="main">
+        <section class="topbar">
+            <div>
+                <h2>Registration Management</h2>
+                <p>Register students for activities and manage participation records.</p>
+            </div>
+            <a class="btn btn-primary" th:href="@{/registrations/new}">New Registration</a>
+        </section>
+
+        <section class="panel">
+            <div class="panel-header">
+                <h3>Activity Registrations</h3>
+            </div>
+            <div class="panel-body">
+                <div class="alert alert-success" th:if="${successMessage}" th:text="${successMessage}"></div>
+                <div class="alert alert-error" th:if="${errorMessage}" th:text="${errorMessage}"></div>
+
+                <table th:if="${!registrations.isEmpty()}">
+                    <thead>
+                    <tr>
+                        <th>Student</th>
+                        <th>Activity</th>
+                        <th>Date Registered</th>
+                        <th>Status</th>
+                        <th>Attendance</th>
+                        <th>Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="registration : ${registrations}">
+                        <td th:text="${registration.student.studentName}">Student Name</td>
+                        <td th:text="${registration.activity.activityName}">Activity Name</td>
+                        <td th:text="${#temporals.format(registration.registrationDate, 'yyyy-MM-dd HH:mm')}">2026-06-22</td>
+                        <td>
+                            <span class="badge"
+                                  th:classappend="${registration.status == 'REGISTERED'} ? ' badge-success' : ' badge-danger'"
+                                  th:text="${registration.status}">REGISTERED</span>
+                        </td>
+                        <td>
+                            <span class="badge badge-muted"
+                                  th:if="${registration.attendance == null}">PENDING</span>
+                            <span class="badge"
+                                  th:if="${registration.attendance != null}"
+                                  th:classappend="${registration.attendance.attendanceStatus == 'PRESENT'} ? ' badge-success' : (${registration.attendance.attendanceStatus == 'ABSENT'} ? ' badge-danger' : ' badge-warning')"
+                                  th:text="${registration.attendance.attendanceStatus}">PENDING</span>
+                        </td>
+                        <td>
+                            <div class="button-row">
+                                <form th:if="${registration.status == 'REGISTERED'}" th:action="@{/registrations/cancel}" method="post">
+                                    <input type="hidden" name="registrationId" th:value="${registration.id}">
+                                    <button class="btn btn-muted" type="submit">Cancel</button>
+                                </form>
+                                <form th:if="${registration.status == 'CANCELLED'}" th:action="@{/registrations/reactivate}" method="post">
+                                    <input type="hidden" name="registrationId" th:value="${registration.id}">
+                                    <button class="btn btn-muted" type="submit">Reactivate</button>
+                                </form>
+                                <form th:action="@{/registrations/delete}" method="post"
+                                      onsubmit="return confirm('Delete this registration record?');">
+                                    <input type="hidden" name="registrationId" th:value="${registration.id}">
+                                    <button class="btn btn-danger" type="submit">Delete</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+                <div class="empty-state" th:if="${registrations.isEmpty()}">No registration records found.</div>
+            </div>
+        </section>
+    </main>
+</div>
+</body>
+</html>

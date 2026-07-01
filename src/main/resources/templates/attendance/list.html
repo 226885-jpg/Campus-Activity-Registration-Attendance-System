@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attendance | Query Crew</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div class="app-shell">
+    <aside class="sidebar">
+        <div class="brand">
+            <span class="brand-mark">QC</span>
+            <h1>Query Crew</h1>
+            <p>Campus Activity Registration and Attendance Tracking System</p>
+        </div>
+        <nav class="nav">
+            <a th:href="@{/}">Dashboard</a>
+            <a th:href="@{/students}">Students</a>
+            <a th:href="@{/activities}">Activities</a>
+            <a th:href="@{/registrations}">Registrations</a>
+            <a class="active" th:href="@{/attendance}">Attendance</a>
+            <a th:href="@{/reports}">Reports</a>
+        </nav>
+    </aside>
+
+    <main class="main">
+        <section class="topbar">
+            <div>
+                <h2>Attendance Tracking</h2>
+                <p>Mark registered participants as present or absent for activity records.</p>
+            </div>
+        </section>
+
+        <section class="panel">
+            <div class="panel-header">
+                <h3>Attendance Records</h3>
+            </div>
+            <div class="panel-body">
+                <div class="alert alert-error" th:if="${errorMessage}" th:text="${errorMessage}"></div>
+                <div class="alert alert-success" th:if="${successMessage}" th:text="${successMessage}"></div>
+
+                <form class="filter-form" th:action="@{/attendance}" method="get">
+                    <select name="activityId">
+                        <option value="">All activities</option>
+                        <option th:each="activity : ${activities}"
+                                th:value="${activity.id}"
+                                th:selected="${selectedActivityId != null && selectedActivityId.equals(activity.id)}"
+                                th:text="${activity.activityName}">Activity</option>
+                    </select>
+                    <select name="attendanceStatus">
+                        <option value="">All statuses</option>
+                        <option value="PENDING" th:selected="${selectedAttendanceStatus == 'PENDING'}">Pending</option>
+                        <option value="PRESENT" th:selected="${selectedAttendanceStatus == 'PRESENT'}">Present</option>
+                        <option value="ABSENT" th:selected="${selectedAttendanceStatus == 'ABSENT'}">Absent</option>
+                    </select>
+                    <input type="search" name="keyword" placeholder="Search student or activity" th:value="${keyword}">
+                    <button class="btn btn-muted" type="submit">Filter</button>
+                    <a class="btn btn-muted" th:href="@{/attendance}">Reset</a>
+                </form>
+
+                <table th:if="${!registrations.isEmpty()}">
+                    <thead>
+                    <tr>
+                        <th>Student</th>
+                        <th>Activity</th>
+                        <th>Registration Status</th>
+                        <th>Attendance</th>
+                        <th>Remarks</th>
+                        <th>Action</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="registration : ${registrations}">
+                        <td th:text="${registration.student.studentName}">Student Name</td>
+                        <td th:text="${registration.activity.activityName}">Activity Name</td>
+                        <td>
+                            <span class="badge"
+                                  th:classappend="${registration.status == 'REGISTERED'} ? ' badge-success' : ' badge-danger'"
+                                  th:text="${registration.status}">REGISTERED</span>
+                        </td>
+                        <td>
+                            <span class="badge badge-muted"
+                                  th:if="${registration.attendance == null}">PENDING</span>
+                            <span class="badge"
+                                  th:if="${registration.attendance != null}"
+                                  th:classappend="${registration.attendance.attendanceStatus == 'PRESENT'} ? ' badge-success' : (${registration.attendance.attendanceStatus == 'ABSENT'} ? ' badge-danger' : ' badge-warning')"
+                                  th:text="${registration.attendance.attendanceStatus}">PENDING</span>
+                        </td>
+                        <td th:text="${registration.attendance != null ? registration.attendance.remarks : '-'}">-</td>
+                        <td>
+                            <form class="button-row" th:action="@{/attendance}" method="post">
+                                <input type="hidden" name="registrationId" th:value="${registration.id}">
+                                <select name="attendanceStatus" required>
+                                    <option value="PENDING"
+                                            th:selected="${registration.attendance == null || registration.attendance.attendanceStatus == 'PENDING'}">Pending</option>
+                                    <option value="PRESENT"
+                                            th:selected="${registration.attendance != null && registration.attendance.attendanceStatus == 'PRESENT'}">Present</option>
+                                    <option value="ABSENT"
+                                            th:selected="${registration.attendance != null && registration.attendance.attendanceStatus == 'ABSENT'}">Absent</option>
+                                </select>
+                                <input type="text" name="remarks" placeholder="Remarks"
+                                       th:value="${registration.attendance != null ? registration.attendance.remarks : ''}">
+                                <button class="btn btn-primary" type="submit">Save</button>
+                            </form>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+                <div class="empty-state" th:if="${registrations.isEmpty()}">No registrations are available for attendance tracking.</div>
+            </div>
+        </section>
+    </main>
+</div>
+</body>
+</html>

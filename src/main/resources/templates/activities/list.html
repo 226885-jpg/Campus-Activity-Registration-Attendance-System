@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Activities | Query Crew</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div class="app-shell">
+    <aside class="sidebar">
+        <div class="brand">
+            <span class="brand-mark">QC</span>
+            <h1>Query Crew</h1>
+            <p>Campus Activity Registration and Attendance Tracking System</p>
+        </div>
+        <nav class="nav">
+            <a th:href="@{/}">Dashboard</a>
+            <a th:href="@{/students}">Students</a>
+            <a class="active" th:href="@{/activities}">Activities</a>
+            <a th:href="@{/registrations}">Registrations</a>
+            <a th:href="@{/attendance}">Attendance</a>
+            <a th:href="@{/reports}">Reports</a>
+        </nav>
+    </aside>
+
+    <main class="main">
+        <section class="topbar">
+            <div>
+                <h2>Activity Management</h2>
+                <p>Manage campus activities, capacity, venue, and schedule details.</p>
+            </div>
+            <a class="btn btn-primary" th:href="@{/activities/new}">Add Activity</a>
+        </section>
+
+        <section class="panel">
+            <div class="panel-header">
+                <h3>Activities</h3>
+            </div>
+            <div class="panel-body">
+                <div class="alert alert-success" th:if="${successMessage}" th:text="${successMessage}"></div>
+                <div class="alert alert-error" th:if="${errorMessage}" th:text="${errorMessage}"></div>
+
+                <form class="search-form" th:action="@{/activities}" method="get">
+                    <input type="search" name="keyword" placeholder="Search by activity or category" th:value="${keyword}">
+                    <button class="btn btn-muted" type="submit">Search</button>
+                    <a class="btn btn-muted" th:href="@{/activities}">Reset</a>
+                </form>
+
+                <table th:if="${!activities.isEmpty()}">
+                    <thead>
+                    <tr>
+                        <th>Activity</th>
+                        <th>Category</th>
+                        <th>Date</th>
+                        <th>Venue</th>
+                        <th>Capacity</th>
+                        <th>Registered</th>
+                        <th>Remaining</th>
+                        <th>Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="activity : ${activities}">
+                        <td th:text="${activity.activityName}">Activity Name</td>
+                        <td><span class="badge badge-muted" th:text="${activity.category}">Workshop</span></td>
+                        <td th:text="${activity.activityDate}">2026-06-28</td>
+                        <td th:text="${activity.venue}">Lab 2</td>
+                        <td th:text="${activity.capacity}">40</td>
+                        <td th:text="${registeredCounts[activity.id]}">0</td>
+                        <td>
+                            <span class="badge"
+                                  th:classappend="${remainingSeats[activity.id] == 0} ? ' badge-danger' : ' badge-success'"
+                                  th:text="${remainingSeats[activity.id]}">40</span>
+                        </td>
+                        <td>
+                            <div class="button-row">
+                                <a class="btn btn-muted" th:href="@{/activities/{id}/edit(id=${activity.id})}">Edit</a>
+                                <form th:action="@{/activities/{id}/delete(id=${activity.id})}" method="post"
+                                      onsubmit="return confirm('Delete this activity record?');">
+                                    <button class="btn btn-danger" type="submit">Delete</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+                <div class="empty-state" th:if="${activities.isEmpty()}">No activity records found.</div>
+            </div>
+        </section>
+    </main>
+</div>
+</body>
+</html>

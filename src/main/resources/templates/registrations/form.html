@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>New Registration | Query Crew</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div class="app-shell">
+    <aside class="sidebar">
+        <div class="brand">
+            <span class="brand-mark">QC</span>
+            <h1>Query Crew</h1>
+            <p>Campus Activity Registration and Attendance Tracking System</p>
+        </div>
+        <nav class="nav">
+            <a th:href="@{/}">Dashboard</a>
+            <a th:href="@{/students}">Students</a>
+            <a th:href="@{/activities}">Activities</a>
+            <a class="active" th:href="@{/registrations}">Registrations</a>
+            <a th:href="@{/attendance}">Attendance</a>
+            <a th:href="@{/reports}">Reports</a>
+        </nav>
+    </aside>
+
+    <main class="main">
+        <section class="topbar">
+            <div>
+                <h2>New Registration</h2>
+                <p>Select a student and an activity to create a participation record.</p>
+            </div>
+        </section>
+
+        <section class="panel">
+            <div class="panel-body">
+                <div class="alert alert-error" th:if="${errorMessage}" th:text="${errorMessage}"></div>
+
+                <form class="form-grid" th:action="@{/registrations}" method="post">
+                    <div class="form-row">
+                        <label for="studentId">Student</label>
+                        <select id="studentId" name="studentId" required>
+                            <option value="">Select student</option>
+                            <option th:each="student : ${students}"
+                                    th:value="${student.id}"
+                                    th:text="${student.studentName + ' - ' + student.programme}">Student</option>
+                        </select>
+                    </div>
+                    <div class="form-row">
+                        <label for="activityId">Activity</label>
+                        <select id="activityId" name="activityId" required>
+                            <option value="">Select activity</option>
+                            <option th:each="activity : ${activities}"
+                                    th:value="${activity.id}"
+                                    th:disabled="${remainingSeats[activity.id] == 0}"
+                                    th:text="${activity.activityName + ' - ' + activity.activityDate + ' (' + remainingSeats[activity.id] + ' seats left)'}">Activity</option>
+                        </select>
+                    </div>
+                    <div class="capacity-list">
+                        <div class="capacity-item" th:each="activity : ${activities}">
+                            <div>
+                                <strong th:text="${activity.activityName}">Activity</strong>
+                                <span th:text="${activity.venue + ' | ' + activity.activityDate}">Venue | Date</span>
+                            </div>
+                            <span class="badge"
+                                  th:classappend="${remainingSeats[activity.id] == 0} ? ' badge-danger' : ' badge-success'"
+                                  th:text="${registeredCounts[activity.id] + '/' + activity.capacity + ' registered'}">0/40 registered</span>
+                        </div>
+                    </div>
+                    <div class="button-row">
+                        <button class="btn btn-primary" type="submit">Create Registration</button>
+                        <a class="btn btn-muted" th:href="@{/registrations}">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </section>
+    </main>
+</div>
+</body>
+</html>

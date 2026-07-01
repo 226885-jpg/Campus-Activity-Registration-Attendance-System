@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Students | Query Crew</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div class="app-shell">
+    <aside class="sidebar">
+        <div class="brand">
+            <span class="brand-mark">QC</span>
+            <h1>Query Crew</h1>
+            <p>Campus Activity Registration and Attendance Tracking System</p>
+        </div>
+        <nav class="nav">
+            <a th:href="@{/}">Dashboard</a>
+            <a class="active" th:href="@{/students}">Students</a>
+            <a th:href="@{/activities}">Activities</a>
+            <a th:href="@{/registrations}">Registrations</a>
+            <a th:href="@{/attendance}">Attendance</a>
+            <a th:href="@{/reports}">Reports</a>
+        </nav>
+    </aside>
+
+    <main class="main">
+        <section class="topbar">
+            <div>
+                <h2>Student Management</h2>
+                <p>Create, update, search, and maintain student records.</p>
+            </div>
+            <a class="btn btn-primary" th:href="@{/students/new}">Add Student</a>
+        </section>
+
+        <section class="panel">
+            <div class="panel-header">
+                <h3>Students</h3>
+            </div>
+            <div class="panel-body">
+                <div class="alert alert-success" th:if="${successMessage}" th:text="${successMessage}"></div>
+                <div class="alert alert-error" th:if="${errorMessage}" th:text="${errorMessage}"></div>
+
+                <form class="search-form" th:action="@{/students}" method="get">
+                    <input type="search" name="keyword" placeholder="Search by name or programme" th:value="${keyword}">
+                    <button class="btn btn-muted" type="submit">Search</button>
+                    <a class="btn btn-muted" th:href="@{/students}">Reset</a>
+                </form>
+
+                <table th:if="${!students.isEmpty()}">
+                    <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Programme</th>
+                        <th>Year</th>
+                        <th>Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="student : ${students}">
+                        <td th:text="${student.studentName}">Student Name</td>
+                        <td th:text="${student.email}">student@email.com</td>
+                        <td th:text="${student.phone}">0123456789</td>
+                        <td th:text="${student.programme}">Computer Science</td>
+                        <td th:text="${student.yearOfStudy}">2</td>
+                        <td>
+                            <div class="button-row">
+                                <a class="btn btn-muted" th:href="@{/students/{id}/edit(id=${student.id})}">Edit</a>
+                                <form th:action="@{/students/{id}/delete(id=${student.id})}" method="post"
+                                      onsubmit="return confirm('Delete this student record?');">
+                                    <button class="btn btn-danger" type="submit">Delete</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+                <div class="empty-state" th:if="${students.isEmpty()}">No student records found.</div>
+            </div>
+        </section>
+    </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reports | Query Crew</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div class="app-shell">
+    <aside class="sidebar">
+        <div class="brand">
+            <span class="brand-mark">QC</span>
+            <h1>Query Crew</h1>
+            <p>Campus Activity Registration and Attendance Tracking System</p>
+        </div>
+        <nav class="nav">
+            <a th:href="@{/}">Dashboard</a>
+            <a th:href="@{/students}">Students</a>
+            <a th:href="@{/activities}">Activities</a>
+            <a th:href="@{/registrations}">Registrations</a>
+            <a th:href="@{/attendance}">Attendance</a>
+            <a class="active" th:href="@{/reports}">Reports</a>
+        </nav>
+    </aside>
+
+    <main class="main">
+        <section class="topbar">
+            <div>
+                <h2>Activity Reports</h2>
+                <p>Review registration capacity and attendance performance by activity.</p>
+            </div>
+            <div class="button-row">
+                <a class="btn btn-primary" th:href="@{/registrations/new}">New Registration</a>
+                <a class="btn btn-muted" th:href="@{/attendance}">Mark Attendance</a>
+                <button class="btn btn-muted" type="button" onclick="window.print()">Print Report</button>
+            </div>
+        </section>
+
+        <section class="report-grid" th:if="${!reportRows.isEmpty()}">
+            <article class="report-card" th:each="row : ${reportRows}">
+                <div class="report-card-header">
+                    <div>
+                        <h3 th:text="${row.activity.activityName}">Activity Name</h3>
+                        <p th:text="${row.activity.category + ' | ' + row.activity.activityDate + ' | ' + row.activity.venue}">
+                            Workshop | 2026-06-28 | Lab 2
+                        </p>
+                    </div>
+                    <span class="badge"
+                          th:classappend="${row.remainingSeats == 0} ? ' badge-danger' : ' badge-success'"
+                          th:text="${row.remainingSeats == 0 ? 'Full' : row.remainingSeats + ' seats left'}">Seats left</span>
+                </div>
+
+                <div class="metric-grid">
+                    <div>
+                        <span>Registered</span>
+                        <strong th:text="${row.registeredCount + '/' + row.activity.capacity}">0/40</strong>
+                        <div class="progress">
+                            <span th:style="'width: ' + ${(row.activity.capacity == 0 ? 0 : T(java.lang.Math).round(row.registeredCount * 100.0 / row.activity.capacity))} + '%'"></span>
+                        </div>
+                    </div>
+                    <div>
+                        <span>Attendance Rate</span>
+                        <strong th:text="${row.attendanceRate + '%'}">0%</strong>
+                        <div class="progress progress-success">
+                            <span th:style="'width: ' + ${row.attendanceRate} + '%'"></span>
+                        </div>
+                    </div>
+                    <div>
+                        <span>Cancelled</span>
+                        <strong th:text="${row.cancelledCount}">0</strong>
+                    </div>
+                </div>
+
+                <div class="status-breakdown">
+                    <div>
+                        <span class="badge badge-success">Present</span>
+                        <strong th:text="${row.presentCount}">0</strong>
+                    </div>
+                    <div>
+                        <span class="badge badge-danger">Absent</span>
+                        <strong th:text="${row.absentCount}">0</strong>
+                    </div>
+                    <div>
+                        <span class="badge badge-warning">Pending</span>
+                        <strong th:text="${row.pendingCount}">0</strong>
+                    </div>
+                </div>
+            </article>
+        </section>
+
+        <section class="panel" th:if="${reportRows.isEmpty()}">
+            <div class="empty-state">No activity reports are available yet.</div>
+        </section>
+    </main>
+</div>
+</body>
+</html>

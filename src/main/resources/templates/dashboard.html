@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | Query Crew</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div class="app-shell">
+    <aside class="sidebar">
+        <div class="brand">
+            <span class="brand-mark">QC</span>
+            <h1>Query Crew</h1>
+            <p>Campus Activity Registration and Attendance Tracking System</p>
+        </div>
+        <nav class="nav">
+            <a class="active" th:href="@{/}">Dashboard</a>
+            <a th:href="@{/students}">Students</a>
+            <a th:href="@{/activities}">Activities</a>
+            <a th:href="@{/registrations}">Registrations</a>
+            <a th:href="@{/attendance}">Attendance</a>
+            <a th:href="@{/reports}">Reports</a>
+        </nav>
+    </aside>
+
+    <main class="main">
+        <section class="topbar">
+            <div>
+                <h2>Dashboard</h2>
+                <p>Monitor activity participation and attendance records.</p>
+            </div>
+            <div class="button-row">
+                <a class="btn btn-primary" th:href="@{/registrations/new}">New Registration</a>
+                <a class="btn btn-muted" th:href="@{/attendance}">Mark Attendance</a>
+            </div>
+        </section>
+
+        <section class="grid stats">
+            <div class="stat-card">
+                <div class="stat-label">Students</div>
+                <div class="stat-value" th:text="${totalStudents}">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Activities</div>
+                <div class="stat-value" th:text="${totalActivities}">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Registrations</div>
+                <div class="stat-value" th:text="${totalRegistrations}">0</div>
+                <div class="stat-note"><span th:text="${registeredCount ?: 0}">0</span> active registrations</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Attendance Rate</div>
+                <div class="stat-value"><span th:text="${attendanceRate}">0</span>%</div>
+                <div class="stat-note"><span th:text="${pendingAttendanceCount ?: 0}">0</span> pending attendance</div>
+            </div>
+        </section>
+
+        <section class="panel">
+            <div class="panel-header">
+                <h3>Upcoming Activities</h3>
+                <a class="btn btn-muted" th:href="@{/activities}">View All</a>
+            </div>
+            <div class="panel-body">
+                <table th:if="${!recentActivities.isEmpty()}">
+                    <thead>
+                    <tr>
+                        <th>Activity</th>
+                        <th>Category</th>
+                        <th>Date</th>
+                        <th>Venue</th>
+                        <th>Capacity</th>
+                        <th>Remaining</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="activity : ${recentActivities}">
+                        <td th:text="${activity.activityName}">Database Workshop</td>
+                        <td><span class="badge badge-muted" th:text="${activity.category}">Workshop</span></td>
+                        <td th:text="${activity.activityDate}">2026-06-28</td>
+                        <td th:text="${activity.venue}">Lab 2</td>
+                        <td th:text="${registeredCounts[activity.id] + '/' + activity.capacity}">0/40</td>
+                        <td>
+                            <span class="badge"
+                                  th:classappend="${remainingSeats[activity.id] == 0} ? ' badge-danger' : ' badge-success'"
+                                  th:text="${remainingSeats[activity.id]}">40</span>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+                <div class="empty-state" th:if="${recentActivities.isEmpty()}">No activities have been added yet.</div>
+            </div>
+        </section>
+
+        <section class="dashboard-split">
+            <div class="panel">
+                <div class="panel-header">
+                    <h3>Recent Registrations</h3>
+                    <a class="btn btn-muted" th:href="@{/registrations}">Manage</a>
+                </div>
+                <div class="panel-body">
+                    <div class="timeline" th:if="${recentRegistrations != null and !recentRegistrations.isEmpty()}">
+                        <div class="timeline-item" th:each="registration : ${recentRegistrations}">
+                            <div>
+                                <strong th:text="${registration.student.studentName}">Student Name</strong>
+                                <span th:text="${registration.activity.activityName}">Activity Name</span>
+                            </div>
+                            <span class="badge"
+                                  th:classappend="${registration.status == 'REGISTERED'} ? ' badge-success' : ' badge-danger'"
+                                  th:text="${registration.status}">REGISTERED</span>
+                        </div>
+                    </div>
+                    <div class="empty-state" th:if="${recentRegistrations == null or recentRegistrations.isEmpty()}">No registrations yet.</div>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-header">
+                    <h3>Capacity Watch</h3>
+                    <a class="btn btn-muted" th:href="@{/reports}">Reports</a>
+                </div>
+                <div class="panel-body">
+                    <div class="watch-list" th:if="${capacityAlerts != null and !capacityAlerts.isEmpty()}">
+                        <div class="watch-item" th:each="alert : ${capacityAlerts}">
+                            <div>
+                                <strong th:text="${alert.activity.activityName}">Activity Name</strong>
+                                <span th:text="${alert.registeredCount + '/' + alert.activity.capacity + ' registered'}">0/40 registered</span>
+                            </div>
+                            <span class="badge"
+                                  th:classappend="${alert.remainingSeats == 0} ? ' badge-danger' : ' badge-warning'"
+                                  th:text="${alert.remainingSeats == 0 ? 'Full' : alert.remainingSeats + ' left'}">5 left</span>
+                        </div>
+                    </div>
+                    <div class="empty-state" th:if="${capacityAlerts == null or capacityAlerts.isEmpty()}">All activities still have comfortable capacity.</div>
+                </div>
+            </div>
+        </section>
+    </main>
+</div>
+</body>
+</html>
